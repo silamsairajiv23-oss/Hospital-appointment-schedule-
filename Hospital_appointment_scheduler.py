@@ -1,6 +1,7 @@
+
 from datetime import datetime
 
-#Store all appointments
+# Store all appointments
 appointments = {}
 
 # Starting appointment ID
@@ -12,7 +13,7 @@ CLINIC_END = "16:30"
 
 
 def generate_appointment_id():
-    """Generate a new appointment ID such as A101, A102, A103."""
+    """Generate a new appointment ID."""
     global next_appointment_number
 
     appointment_id = f"A{next_appointment_number}"
@@ -22,7 +23,7 @@ def generate_appointment_id():
 
 
 def validate_date(date):
-    """Check whether the date follows DD-MM-YYYY format."""
+    """Validate appointment date."""
     try:
         appointment_date = datetime.strptime(date, "%d-%m-%Y")
 
@@ -33,41 +34,35 @@ def validate_date(date):
         return True
 
     except ValueError:
-        print("Error: Invalid date format.")
-        print("Please use DD-MM-YYYY.")
+        print("Error: Invalid date format. Use DD-MM-YYYY.")
         return False
 
 
 def validate_time(time):
-    """Check whether the time follows HH:MM format and is within clinic hours."""
+    """Validate appointment time."""
     try:
         appointment_time = datetime.strptime(time, "%H:%M").time()
         start_time = datetime.strptime(CLINIC_START, "%H:%M").time()
         end_time = datetime.strptime(CLINIC_END, "%H:%M").time()
 
         if appointment_time < start_time or appointment_time > end_time:
-            print(
-                f"Error: Appointment time must be between "
-                f"{CLINIC_START} and {CLINIC_END}."
-            )
+            print(f"Error: Clinic timing is {CLINIC_START} to {CLINIC_END}.")
             return False
 
-        # Check that appointments are on 30-minute intervals
         if appointment_time.minute not in [0, 30]:
-            print("Error: Appointment time must be in 30-minute intervals.")
-            print("Example: 09:00, 09:30, 10:00, 10:30")
+            print("Error: Use 30-minute intervals.")
+            print("Example: 09:00, 09:30, 10:00")
             return False
 
         return True
 
     except ValueError:
-        print("Error: Invalid time format.")
-        print("Please use HH:MM.")
+        print("Error: Invalid time format. Use HH:MM.")
         return False
 
 
 def doctor_slot_available(doctor_name, date, time, exclude_id=None):
-    """Check whether a doctor already has an appointment at the selected slot."""
+    """Check doctor availability."""
 
     for appointment_id, appointment in appointments.items():
 
@@ -90,41 +85,31 @@ def book_appointment():
     print("\n========== BOOK APPOINTMENT ==========")
 
     patient_name = input("Enter patient name: ").strip()
-
     if not patient_name:
-        print("Error: Patient name cannot be empty.")
+        print("Patient name cannot be empty.")
         return
 
     doctor_name = input("Enter doctor name: ").strip()
-
     if not doctor_name:
-        print("Error: Doctor name cannot be empty.")
+        print("Doctor name cannot be empty.")
         return
 
-    # Get and validate date
     while True:
-        date = input("Enter appointment date (DD-MM-YYYY): ").strip()
-
+        date = input("Enter date (DD-MM-YYYY): ").strip()
         if validate_date(date):
             break
 
-    # Get and validate time
     while True:
-        time = input("Enter appointment time (HH:MM): ").strip()
-
+        time = input("Enter time (HH:MM): ").strip()
         if validate_time(time):
             break
 
-    # Check doctor availability
     if not doctor_slot_available(doctor_name, date, time):
-        print("\nAppointment cannot be booked.")
-        print("The doctor already has an appointment at this date and time.")
+        print("Sorry! Doctor already has an appointment at this time.")
         return
 
-    # Generate appointment ID
     appointment_id = generate_appointment_id()
 
-    # Store appointment
     appointments[appointment_id] = {
         "patient_name": patient_name,
         "doctor_name": doctor_name,
@@ -132,33 +117,29 @@ def book_appointment():
         "time": time
     }
 
-    print("\n======================================")
-    print("Appointment booked successfully!")
-    print(f"Appointment ID : {appointment_id}")
-    print(f"Patient Name   : {patient_name}")
-    print(f"Doctor Name    : {doctor_name}")
-    print(f"Date           : {date}")
-    print(f"Time           : {time}")
-    print("======================================")
+    print("\nAppointment booked successfully!")
+    print("Appointment ID:", appointment_id)
+    print("Patient Name:", patient_name)
+    print("Doctor Name:", doctor_name)
+    print("Date:", date)
+    print("Time:", time)
 
 
 def view_appointments():
     """Display all appointments."""
 
-    print("\n========== VIEW APPOINTMENTS ==========")
+    print("\n========== ALL APPOINTMENTS ==========")
 
     if not appointments:
         print("No appointments found.")
         return
 
     for appointment_id, appointment in appointments.items():
-        print("\n--------------------------------------")
-        print(f"Appointment ID : {appointment_id}")
-        print(f"Patient Name   : {appointment['patient_name']}")
-        print(f"Doctor Name    : {appointment['doctor_name']}")
-        print(f"Date           : {appointment['date']}")
-        print(f"Time           : {appointment['time']}")
-        print("--------------------------------------")
+        print("\nAppointment ID:", appointment_id)
+        print("Patient Name:", appointment["patient_name"])
+        print("Doctor Name:", appointment["doctor_name"])
+        print("Date:", appointment["date"])
+        print("Time:", appointment["time"])
 
 
 def reschedule_appointment():
@@ -167,54 +148,42 @@ def reschedule_appointment():
     print("\n========== RESCHEDULE APPOINTMENT ==========")
 
     if not appointments:
-        print("No appointments available to reschedule.")
+        print("No appointments available.")
         return
 
     appointment_id = input("Enter appointment ID: ").strip().upper()
 
     if appointment_id not in appointments:
-        print("Error: Appointment ID not found.")
+        print("Appointment ID not found.")
         return
 
     appointment = appointments[appointment_id]
 
-    print("\nCurrent Appointment Details")
-    print("--------------------------------------")
-    print(f"Patient : {appointment['patient_name']}")
-    print(f"Doctor  : {appointment['doctor_name']}")
-    print(f"Date    : {appointment['date']}")
-    print(f"Time    : {appointment['time']}")
+    print("Current Date:", appointment["date"])
+    print("Current Time:", appointment["time"])
 
-    # New date
     while True:
-        new_date = input("\nEnter new date (DD-MM-YYYY): ").strip()
-
+        new_date = input("Enter new date (DD-MM-YYYY): ").strip()
         if validate_date(new_date):
             break
 
-    # New time
     while True:
         new_time = input("Enter new time (HH:MM): ").strip()
-
         if validate_time(new_time):
             break
 
-    # Check doctor availability
+    doctor_name = appointment["doctor_name"]
+
     if not doctor_slot_available(
-        appointment["doctor_name"],
-        new_date,
-        new_time,
-        exclude_id=appointment_id
+        doctor_name, new_date, new_time, appointment_id
     ):
-        print("\nRescheduling failed.")
-        print("The doctor already has an appointment at this date and time.")
+        print("Doctor is not available at this time.")
         return
 
-    # Update appointment
     appointment["date"] = new_date
     appointment["time"] = new_time
 
-    print("\nAppointment rescheduled successfully!")
+    print("Appointment rescheduled successfully!")
 
 
 def cancel_appointment():
@@ -222,59 +191,52 @@ def cancel_appointment():
 
     print("\n========== CANCEL APPOINTMENT ==========")
 
-    if not appointments:
-        print("No appointments available to cancel.")
-        return
+    appointment_id = input("Enter appointment ID: ").strip().upper()
+
+    if appointment_id in appointments:
+        del appointments[appointment_id]
+        print("Appointment cancelled successfully!")
+    else:
+        print("Appointment ID not found.")
+
+
+def search_appointment():
+    """Search appointment using appointment ID."""
+
+    print("\n========== SEARCH APPOINTMENT ==========")
 
     appointment_id = input("Enter appointment ID: ").strip().upper()
 
-    if appointment_id not in appointments:
-        print("Error: Appointment ID not found.")
-        return
+    if appointment_id in appointments:
+        appointment = appointments[appointment_id]
 
-    appointment = appointments[appointment_id]
+        print("\nAppointment Found!")
+        print("Appointment ID:", appointment_id)
+        print("Patient Name:", appointment["patient_name"])
+        print("Doctor Name:", appointment["doctor_name"])
+        print("Date:", appointment["date"])
+        print("Time:", appointment["time"])
 
-    print("\nAppointment Details")
-    print("--------------------------------------")
-    print(f"Patient : {appointment['patient_name']}")
-    print(f"Doctor  : {appointment['doctor_name']}")
-    print(f"Date    : {appointment['date']}")
-    print(f"Time    : {appointment['time']}")
-
-    confirmation = input("\nAre you sure you want to cancel? (Y/N): ").strip().upper()
-
-    if confirmation == "Y":
-        del appointments[appointment_id]
-        print("\nAppointment cancelled successfully.")
     else:
-        print("\nCancellation aborted.")
-
-
-def display_menu():
-    """Display the main menu."""
-
-    print("\n")
-    print("==============================================")
-    print("       HOSPITAL APPOINTMENT SCHEDULER")
-    print("==============================================")
-    print("1. Book Appointment")
-    print("2. View Appointments")
-    print("3. Reschedule Appointment")
-    print("4. Cancel Appointment")
-    print("5. Exit")
-    print("==============================================")
+        print("Appointment not found.")
 
 
 def main():
-    """Main program."""
-
-    print("\nWelcome to Hospital Appointment Scheduler")
+    """Main menu of the appointment scheduler."""
 
     while True:
+        print("\n======================================")
+        print("     HOSPITAL APPOINTMENT SCHEDULER")
+        print("======================================")
+        print("1. Book Appointment")
+        print("2. View All Appointments")
+        print("3. Reschedule Appointment")
+        print("4. Cancel Appointment")
+        print("5. Search Appointment")
+        print("6. Exit")
+        print("======================================")
 
-        display_menu()
-
-        choice = input("Enter your choice (1-5): ").strip()
+        choice = input("Enter your choice (1-6): ").strip()
 
         if choice == "1":
             book_appointment()
@@ -289,15 +251,16 @@ def main():
             cancel_appointment()
 
         elif choice == "5":
-            print("\nThank you for using Hospital Appointment Scheduler.")
-            print("Goodbye!")
+            search_appointment()
+
+        elif choice == "6":
+            print("Thank you for using Hospital Appointment Scheduler!")
             break
 
         else:
-            print("\nInvalid choice.")
-            print("Please enter a number between 1 and 5.")
+            print("Invalid choice! Please select 1-6.")
 
 
-# Start the program
+# Run the program
 if __name__ == "__main__":
     main()
